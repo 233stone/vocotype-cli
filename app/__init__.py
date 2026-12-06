@@ -5,6 +5,7 @@ from .audio_capture import AudioCapture
 from .transcribe import TranscriptionWorker, TranscriptionResult
 from .hotkeys import HotkeyManager
 from .output import type_text
+from .punctuation import to_english_punctuation
 
 __all__ = [
     "DEFAULT_CONFIG",
@@ -15,6 +16,7 @@ __all__ = [
     "TranscriptionResult",
     "HotkeyManager",
     "type_text",
+    "to_english_punctuation",
 ]
 
 

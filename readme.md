@@ -116,6 +116,20 @@ python main.py --save-dataset
 
 > **模型下载**：首次运行时，程序会自动下载约 500MB 的模型文件，请确保网络连接稳定。
 
+### 3. 可选配置：中文模式下输出英文标点
+
+默认保持原有中文标点输出不变。如需在中文识别模式下将输出文本中的中文全角标点转换为英文半角标点，可在配置文件中开启 `output.english_punctuation`：
+
+```json
+{
+  "output": {
+    "english_punctuation": true
+  }
+}
+```
+
+然后使用 `--config config.json` 启动即可（`--save-dataset` 仍会在 `raw_text` 中保留原始识别文本）。
+
 ## 🌐 Volcengine 火山引擎 BigASR 流式识别后端（可选）
 
 除了默认的本地 FunASR 离线引擎，VocoType CLI 还支持接入[火山引擎豆包大模型流式语音识别](https://www.volcengine.com/docs/6561/1354869)作为云端识别后端。

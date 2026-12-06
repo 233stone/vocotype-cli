@@ -17,6 +17,7 @@ import numpy as np
 
 from .audio_capture import AudioCapture
 from .config import ensure_logging_dir, load_config
+from .punctuation import to_english_punctuation
 
 
 logger = logging.getLogger(__name__)
@@ -48,6 +49,8 @@ class TranscriptionWorker:
         self._current_session_id: Optional[int] = None
 
         audio_cfg = self.config["audio"]
+        output_cfg = self.config.get("output", {})
+        self._english_punctuation = bool(output_cfg.get("english_punctuation", False))
         self.audio = AudioCapture(
             sample_rate=audio_cfg["sample_rate"],
             block_ms=audio_cfg["block_ms"],
@@ -456,9 +459,14 @@ class TranscriptionWorker:
                 error=asr_result.get("error", "unknown"),
             )
         else:
+            raw_text = asr_result.get("raw_text", "")
+            text = asr_result.get("text", "")
+            if getattr(self, "_english_punctuation", False) and text:
+                text = to_english_punctuation(text)
+
             result = TranscriptionResult(
-                text=asr_result.get("text", ""),
-                raw_text=asr_result.get("raw_text", ""),
+                text=text,
+                raw_text=raw_text,
                 duration=asr_result.get("duration", 0.0),
                 inference_latency=inference_latency,
                 confidence=asr_result.get("confidence", 0.0),

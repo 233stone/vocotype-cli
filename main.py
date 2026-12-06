@@ -11,6 +11,7 @@ import keyboard
 
 from app import HotkeyManager, TranscriptionResult, TranscriptionWorker, load_config, type_text
 from app.plugins.dataset_recorder import wrap_result_handler
+from app.punctuation import to_english_punctuation
 from app.logging_config import setup_logging
 
 
@@ -50,6 +51,7 @@ def main() -> None:
     output_cfg = config.get("output", {})
     output_method = output_cfg.get("method", "auto")
     append_newline = output_cfg.get("append_newline", False)
+    english_punctuation = bool(output_cfg.get("english_punctuation", False))
 
     # 先创建worker（没有回调）
     worker = TranscriptionWorker(
@@ -58,7 +60,12 @@ def main() -> None:
     )
     
     # 创建result handler（需要worker引用）
-    worker.on_result = _make_result_handler(output_method, append_newline, worker)
+    worker.on_result = _make_result_handler(
+        output_method,
+        append_newline,
+        worker,
+        english_punctuation=english_punctuation,
+    )
     if args.save_dataset:
         worker.on_result = wrap_result_handler(worker.on_result, worker, args.dataset_dir)
     
@@ -99,27 +106,35 @@ def main() -> None:
         sys.exit(0)
 
 
-def _make_result_handler(output_method: str, append_newline: bool, worker: TranscriptionWorker):
+def _make_result_handler(
+    output_method: str,
+    append_newline: bool,
+    worker: TranscriptionWorker,
+    english_punctuation: bool = False,
+):
     def _handle_result(result: TranscriptionResult) -> None:
         if result.error:
             logger.error("转写失败: %s", result.error)
             return
+
+        output_text = to_english_punctuation(result.text) if english_punctuation else result.text
 
         # 获取转录统计信息
         stats = worker.transcription_stats
         
         logger.info(
             "转写成功: %s (推理 %.2fs) [已完成 %d/%d，队列剩余 %d]",
-            result.text,
+            output_text,
             result.inference_latency,
             stats["completed"],
             stats["submitted"],
             stats["pending"],
         )
         type_text(
-            result.text,
+            output_text,
             append_newline=append_newline,
             method=output_method,
+            english_punctuation=english_punctuation,
         )
 
     return _handle_result
