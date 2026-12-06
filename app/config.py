@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import json
 import os
 from dataclasses import dataclass
@@ -59,6 +60,7 @@ DEFAULT_CONFIG: Dict[str, Any] = {
         "min_chars": 1,
         "method": "auto",
         "append_newline": False,
+        "english_punctuation": False,
     },
     "logging": {"dir": "logs", "level": "INFO"},
 }
@@ -77,7 +79,7 @@ def _merge_dict(base: Dict[str, Any], overrides: Dict[str, Any]) -> Dict[str, An
 def load_config(path: Optional[str] = None) -> Dict[str, Any]:
     """Load configuration from JSON file if provided, otherwise defaults."""
 
-    config = dict(DEFAULT_CONFIG)
+    config = copy.deepcopy(DEFAULT_CONFIG)
     if not path:
         return config
 

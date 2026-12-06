@@ -6,6 +6,8 @@ import ctypes
 import ctypes.wintypes as wintypes
 import logging
 
+from .punctuation import to_english_punctuation
+
 
 logger = logging.getLogger(__name__)
 
@@ -83,9 +85,19 @@ def _emit_unicode_char(char: str) -> bool:
     return True
 
 
-def type_text(text: str, append_newline: bool = False, method: str = "auto") -> None:
+def type_text(
+    text: str,
+    append_newline: bool = False,
+    method: str = "auto",
+    english_punctuation: bool = False,
+) -> None:
     if not text:
         return
+
+    if english_punctuation:
+        text = to_english_punctuation(text)
+        if not text:
+            return
 
     payload = text + ("\r\n" if append_newline else "")
     logger.debug("注入文本: %s", payload)
